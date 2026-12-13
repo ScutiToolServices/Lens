@@ -1,12 +1,9 @@
 # Lens: Docker on this PC
 
-Run Lens in Docker Desktop on the machine you work on, so Armory and ember_api on it can reach it.
-
 ## Requirements
 
 - Docker with Compose v2.
-- A running OCR_Tesseract_Model service and a token for Lens made on its `/admin/` page.
-- The external `citadel_core` network, so Armory and ember_api can reach Lens.
+- The external `citadel_core` network (start the Citadel stack first).
 
 ## Settings
 
@@ -14,29 +11,33 @@ In `.env` next to `docker-compose.yml` (copy `.env.example`):
 
 | Variable | Default | Effect |
 |---|---|---|
-| `SERVICE_HOST` / `SERVICE_PORT` | `127.0.0.1` / `29403` | Listen address (Compose sets the host itself). |
-| `SERVICE_BIND` | see `.env.example` | Docker only: the address the published port listens on. |
-| `SERVICE_ADMIN_PASSWORD` | empty | Unlocks `/admin/`, where you make the callers' tokens, and turns token checks on for `/mcp` and `/api/*`. Required when `SERVICE_HOST` is not loopback. Empty = no page and no checks (loopback only). |
+| `SERVICE_PORT` | `29403` | Published port. |
+| `SERVICE_BIND` | `0.0.0.0` | Address the published port listens on. `127.0.0.1` hides it from ServiceHub. |
+| `SERVICE_ADMIN_PASSWORD` | none | Required. Unlocks `/admin/` and turns token checks on. |
+| `BUILTIN` | `1` | `0` builds a smaller image without PaddleOCR; then an OCR address must be saved. |
 
-Everything else (limits, data folder, model connection) is set on the admin page. See `docs/guide-web-ui.md`.
+Everything else is set on the admin page.
 
 ## Start
 
-```bash
+```powershell
 docker compose up -d --build
-curl http://127.0.0.1:29403/health
 ```
 
-Then open `/admin/`, save a connection to the OCR_Tesseract_Model service under **Model services**, and press **Test connection**.
+Then open `http://127.0.0.1:29403/admin/`, press **Download** for the built-in model (or save an OCR address),
+and make a token for each caller. `GET /health` shows `ready: true` when Lens can read.
+
+To reach LocalRouter on the same PC use `http://host.docker.internal:29656`.
 
 ## Updating
 
-`docker compose up -d --build`. Settings, saved connections and stored data live in the data volume and survive it.
+`docker compose up -d --build`. Settings, tokens, files and model weights live in the `lens_data` volume.
 
 ## Problems
 
 | Symptom | Likely cause |
 |---|---|
-| Calls fail with "not connected" | No model service connection is saved on the admin page yet. |
-| 401 | The caller sends no token in `X-Internal-Token`, or a wrong or revoked one. Make one on `/admin/`. |
-| The service refuses to start | `SERVICE_HOST` is not loopback and `SERVICE_ADMIN_PASSWORD` is empty. |
+| `ready: false`, calls get 503 | The model is not downloaded, or the saved OCR address is not reachable. |
+| 401 | No token in `X-Internal-Token`, a wrong or revoked one, or no `X-Requester-Username`. |
+| The container refuses to start | `SERVICE_ADMIN_PASSWORD` is empty. |
+| Port already in use | An old `tesseract-ocr` container is still running. |

@@ -1,7 +1,7 @@
 @echo off
 REM Starts the Lens service on port 29403 (syncs .venv with uv on each run).
 REM LABEL: Lens Service
-REM DESCRIPTION: Image OCR HTTP and MCP tool server; recognition runs on a OCR_Tesseract_Model service.
+REM DESCRIPTION: OCR on images and PDFs: HTTP and MCP tool server for Citadel and Ember.
 cd /d "%~dp0"
 if /i "%~1"=="run" goto run
 if /i "%~1"=="deploy" goto deploy
@@ -23,7 +23,7 @@ if errorlevel 2 goto deploy
 goto run
 
 :run
-uv sync
+uv sync --extra builtin --extra service
 if errorlevel 1 (
     echo uv sync failed. Install uv: winget install astral-sh.uv
     pause
@@ -31,7 +31,7 @@ if errorlevel 1 (
 )
 call .venv\Scripts\activate.bat
 
-python -m src.run --dotenv
+python -m scuti_lens.service --dotenv
 pause
 exit /b 0
 

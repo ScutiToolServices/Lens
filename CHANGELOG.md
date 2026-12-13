@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.0 (unreleased)
+
+Lens is rebuilt as a package (`scuti_lens`) and a service on top of it, and replaces Reader too.
+
+- Reads PDFs as well as images, page by page, with a streamed result.
+- Runs PaddleOCR (PP-OCRv5 mobile, CPU) itself, or uses any OCR address saved on the admin page. No Tesseract service.
+- Breaking: `POST /api/extract` and `/api/extract/stream` are now `/api/read` and `/api/read/stream`; `mode` and
+  `GET /api/modes` are gone; the MCP tools `tool_ocr_extract` and `tool_ocr_modes` are now `tool_ocr_read`.
+- Breaking: the Compose service and volume are now `lens` and `lens_data`; old tokens, settings and uploads are not moved.
+
 ## Unreleased
 
 ### Neutral dark theme

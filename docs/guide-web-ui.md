@@ -18,11 +18,9 @@ Use the tabs below the service name to open each admin page. The URL hash links 
 
 ## Model connections
 
-Open **Model connections**, choose a saved connection or **Another address**, enter the reachable model-service address and token, then use **Test connection** and **Save**. Changes apply to the next model call. Credentials are saved in the state folder and are never returned by admin APIs. A slot without an address cannot run a model locally.
-
-Named connections can be reused by slots. Editing one updates the slots that use it; a connection in use cannot be deleted. **Disconnect slot** clears its saved connection. These remote-only services need a connection before inference works.
-
-The Text recognition slot calls OCR_Tesseract_Model. Both fast and accurate modes must be available for readiness; accurate never falls back to fast. Lens holds no OCR model.
+One slot, **Text recognition**. Empty runs the built-in PaddleOCR model; press **Download** once to fetch its weights.
+Or save an OCR address (LocalRouter or compatible) and its token, after **Test connection**. Changes apply to the next
+call. Tokens are saved in the data folder and never returned.
 
 ## Runtime & settings and Usage
 
@@ -52,6 +50,5 @@ The browser caps uploads at **10 MiB**, displayed text at **256 KiB**, and binar
 
 ### This service's request
 
-Enter the requester username and upload a PNG, JPEG or WebP. The panel first posts bytes to `POST /api/files` with `X-Requester-Username` and `X-Filename`, then sends `{file_id}`, the mode and the preprocess option to `POST /api/extract` using the same username and public token. Pick **fast** or **accurate**; the result shows each region's text and confidence.
-
-The public token is sent only in `X-Internal-Token`. The requester username is sent in `X-Requester-Username` and determines ownership and quota. Admin requests continue to use `X-Admin-Password`. The shared tool page learns its service-specific playground descriptor from authenticated admin status metadata. Deploy the complete `web/` directory, including `playground.js`.
+Enter a requester username and choose a PDF, PNG, JPEG or WebP. The panel uploads it to `POST /api/files`, then
+calls `POST /api/read` with the returned `file_id` (and **Grayscale and autocontrast** if ticked).

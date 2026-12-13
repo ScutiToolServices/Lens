@@ -32,8 +32,7 @@ DEPLOY_PATHS = [
     "VERSION",
     "pyproject.toml",
     "uv.lock",  # the Dockerfile copies it: `uv sync --frozen`
-    "src",
-    "web",
+    "src/scuti_lens",  # the package, including the service and its icons
     "README.md",
     "deployment.md",  # README links to it
     "CHANGELOG.md",  # README links to it
