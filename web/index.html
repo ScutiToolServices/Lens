@@ -762,7 +762,6 @@ function renderConnect(c) {
   add("The address you opened this page with", location.origin, "Use this from other machines when it is a LAN name or IP.");
   const published = location.port || c.port;  // the host port may differ from the container port
   add("The same PC", "http://127.0.0.1:" + published, "A program on this machine.");
-  add("Another Docker container", "http://" + c.host + ":" + c.port, "On the same Docker network (citadel_core).");
   add("A Docker container calling this PC", "http://host.docker.internal:" + published, "Docker Desktop, or Linux with host-gateway.");
   group("Endpoints");
   for (const p of c.paths) {

@@ -3,7 +3,6 @@
 ## Requirements
 
 - Docker with Compose v2.
-- The external `citadel_core` network (start the Citadel stack first).
 
 ## Settings
 

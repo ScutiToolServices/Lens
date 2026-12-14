@@ -5,7 +5,6 @@ Run Lens on a separate always-on machine (default `lex@scutiserver1.local`, fold
 ## Requirements on the machine
 
 - Docker with Compose v2.
-- The external `citadel_core` network, so Armory and ember_api can reach Lens.
 - ssh access (root over ssh is refused; use the normal user).
 
 ## 1. Publish the code (from your PC)

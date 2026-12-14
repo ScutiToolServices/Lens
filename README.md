@@ -97,7 +97,7 @@ Set on the admin page (or `SERVICE_` + the name in capitals before the first cha
 
 ## Citadel
 
-The service is `lens` on the `citadel_core` network: `http://lens:29403/mcp`. An Armory entry that still points at
+Another container reaches the service at `http://host.docker.internal:29403/mcp`. An Armory entry that still points at
 the old `tesseract-ocr` address and tools (`tool_ocr_extract`, `tool_ocr_modes`) has to be changed.
 
 ## Tests
