@@ -1,6 +1,6 @@
 [project]
 name = "scuti-lens"
-version = "2.0.0"
+version = "2.1.0"
 description = "OCR on images and PDFs as a library"
 requires-python = ">=3.12"
 dependencies = [

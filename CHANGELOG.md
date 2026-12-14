@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.0
 
 - OCR can also use an OpenAI or Anthropic vision model: choose the API and a model name on the Model connections page.
 
