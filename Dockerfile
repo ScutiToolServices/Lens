@@ -12,12 +12,12 @@ ARG BUILTIN=1
 RUN set -e; \
   EXTRA_ARGS="--extra service"; \
   [ "$BUILTIN" = "1" ] && EXTRA_ARGS="$EXTRA_ARGS --extra builtin"; \
-  uv sync --frozen --no-dev --no-install-project $EXTRA_ARGS
+  uv sync --frozen --no-dev --no-cache --no-install-project $EXTRA_ARGS
 COPY src ./src
 RUN set -e; \
   EXTRA_ARGS="--extra service"; \
   [ "$BUILTIN" = "1" ] && EXTRA_ARGS="$EXTRA_ARGS --extra builtin"; \
-  uv sync --frozen --no-dev --no-editable $EXTRA_ARGS
+  uv sync --frozen --no-dev --no-cache --no-editable $EXTRA_ARGS
 
 EXPOSE 29403
 CMD ["python", "-m", "scuti_lens.service"]
