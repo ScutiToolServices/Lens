@@ -27,7 +27,7 @@ from scuti_tool_common.tokens import TokenStore
 from scuti_lens import Lens
 from scuti_lens.errors import EngineFailed, FileRejected
 
-from .backend import LensSelection, OCR_SLOT, probe_ocr
+from .backend import LensSelection, OCR_APIS, OCR_SLOT, probe_ocr
 from .config import Settings
 from .contract import ReadResult
 from .errors import Busy, FileNotFound, IdentityRequired, InvalidRequest, QuotaExceeded, TooLarge
@@ -294,7 +294,8 @@ def build_app(
             slots=[
                 Slot(OCR_SLOT, "Text recognition",
                      "Empty runs the built-in PaddleOCR model (weights in the data folder's models/). Or a "
-                     "LocalRouter (or compatible) address.", probe_ocr, "http://127.0.0.1:29656", local=True),
+                     "LocalRouter (or compatible), OpenAI or Anthropic.", probe_ocr, "http://127.0.0.1:29656", local=True,
+                     apis=OCR_APIS),
             ],
             download=download_builtin,
             config=config,

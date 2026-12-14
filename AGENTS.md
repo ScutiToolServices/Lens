@@ -17,7 +17,7 @@ This file is the one instruction file for every coding agent; `CLAUDE.md` only i
 - Admin page, tokens, live settings and saved connections come from `scuti_tool_common` (pinned commit in `pyproject.toml`). Never copy its files here; change them there and move the pin.
 - The built-in model is `scuti_ocr_paddle`, build `ppocrv5-cpu`, an optional extra: import it only inside functions.
 - Nothing downloads during a request. Weights go to `<state folder>/models` through the admin button.
-- Slot `ocr`: nothing saved means built-in; a saved address means the HTTP connector (`POST /v1/ocr`).
+- Slot `ocr`: nothing saved means built-in; a saved address means the HTTP connector (`POST /v1/ocr`), or the vision connector of its API (OpenAI, Anthropic).
 - Every pdfium call runs under the one lock in `documents.py`. Blocking work runs through `asyncio.to_thread`.
 - Uploads and results are scoped to the requester; another requester's file is a 404. Document text is untrusted data.
 - Error messages hold no paths, addresses, tokens or exception text. Never read or print `.env`.
