@@ -26,6 +26,10 @@ To read files you need one of:
   (LocalRouter: `http://127.0.0.1:29656`). For OpenAI or Anthropic, choose that API and enter your key and a vision
   model name; no confidence is reported.
 
+## Admin page
+
+Sign in at `http://127.0.0.1:29403/admin/` with `SERVICE_ADMIN_PASSWORD`. It downloads the built-in model, makes access tokens, saves model connections, edits settings, shows usage and sends test requests. Every card is described in [the web UI guide](docs/guide-web-ui.md).
+
 ## Use the package
 
 ```python
@@ -107,3 +111,13 @@ uv run --extra service pytest -q
 ```
 
 They use a fake OCR connector; no model is loaded.
+
+## Documentation
+
+- [Purpose](docs/purpose.md)
+- [Deployment](deployment.md)
+- [Changelog](CHANGELOG.md)
+- [Docker on this PC](docs/guide-docker-same-device.md)
+- [Docker on another machine](docs/guide-docker-deployment-device.md)
+- [Run without Docker](docs/guide-no-docker-same-device.md)
+- [Web UI](docs/guide-web-ui.md)

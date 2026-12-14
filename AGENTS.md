@@ -7,7 +7,7 @@ It replaces the old Lens and Reader. Read `README.md` for the contracts.
 This file is the one instruction file for every coding agent; `CLAUDE.md` only imports it (`@AGENTS.md`). Edit this file, never `CLAUDE.md`.
 
 ## Commands (from this folder, managed by uv)
-- Install: `uv sync --extra builtin --extra service` (on this machine set `UV_CACHE_DIR=D:/User/.uv-cache`)
+- Install: `uv sync --extra builtin --extra service` (on this machine set `UV_CACHE_DIR=D:/.uv-cache`)
 - Test: `uv run --extra service pytest -q`
 - Run: `run.bat run`, or `uv run --extra builtin --extra service python -m scuti_lens.service --dotenv`
 
