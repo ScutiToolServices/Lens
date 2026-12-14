@@ -5,7 +5,6 @@ Run Lens on a separate always-on machine (default `lex@scutiserver1.local`, fold
 ## Requirements on the machine
 
 - Docker with Compose v2.
-- A running OCR_Tesseract_Model service and a token for Lens made on its `/admin/` page.
 - The external `citadel_core` network, so Armory and ember_api can reach Lens.
 - ssh access (root over ssh is refused; use the normal user).
 
@@ -42,7 +41,7 @@ docker compose up -d --build
 curl http://127.0.0.1:29403/health
 ```
 
-Then open `/admin/`, save a connection to the OCR_Tesseract_Model service under **Model services**, and press **Test connection**.
+Then open `/admin/`, press **Download** for the built-in model (or save an OCR address under **Model connections**) and make the callers' tokens.
 
 ## Updating
 
@@ -52,7 +51,7 @@ git pull
 docker compose up -d --build
 ```
 
-`docker compose up -d --build`. Settings, saved connections and stored data live in the data volume and survive it.
+Settings, saved connections, model weights and stored files live in the `lens_data` volume and survive it.
 
 ## Releasing
 

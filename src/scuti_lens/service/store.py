@@ -7,11 +7,15 @@ from pathlib import Path
 import sqlite3
 import time
 
-from src.errors import Missing, QuotaExceeded
+from .errors import FileNotFound, QuotaExceeded
 
 
 class Store:
-    """SQLite enforces quota, deduplication and expiry atomically across concurrent requests."""
+    """SQLite enforces quota, deduplication and expiry atomically across concurrent requests.
+
+    Uploads and results are scoped to a hashed owner, so one user can never read another's file.
+    Expired rows cascade from uploads to results and are swept at start and every 60 seconds.
+    """
 
     def __init__(self, path: Path):
         self.path = path
@@ -23,7 +27,7 @@ class Store:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS uploads (
                     owner TEXT NOT NULL, file_id TEXT NOT NULL, content BLOB NOT NULL,
-                    filename TEXT NOT NULL, width INTEGER NOT NULL, height INTEGER NOT NULL,
+                    filename TEXT NOT NULL, pages INTEGER NOT NULL,
                     expires REAL NOT NULL, PRIMARY KEY(owner, file_id)
                 );
                 CREATE TABLE IF NOT EXISTS results (
@@ -46,17 +50,17 @@ class Store:
             db.close()
 
     @staticmethod
-    def _owner(owner):
+    def _owner(owner: str) -> str:
         return hashlib.sha256(owner.encode()).hexdigest()
 
     @staticmethod
-    def _usage(db, owner):
+    def _usage(db, owner: str) -> int:
         return db.execute("""SELECT
             (SELECT COALESCE(SUM(length(content)), 0) FROM uploads WHERE owner=?) +
             (SELECT COALESCE(SUM(length(CAST(payload AS BLOB))), 0) FROM results WHERE owner=?)""",
                           (owner, owner)).fetchone()[0]
 
-    def put(self, owner, filename, data, width, height, ttl, quota):
+    def put(self, owner: str, filename: str, data: bytes, pages: int, ttl: int, quota: int) -> dict:
         key = self._owner(owner)
         file_id = hashlib.sha256(key.encode() + b"\0" + data).hexdigest()[:32]
         with self._connection() as db:
@@ -65,52 +69,55 @@ class Store:
             found = db.execute("SELECT *, length(content) AS size_bytes FROM uploads WHERE owner=? AND file_id=?",
                                (key, file_id)).fetchone()
             if found:
-                return self._metadata(found)
+                return {"file_id": file_id, "pages": found["pages"], "size_bytes": found["size_bytes"],
+                        "expires_at": found["expires"]}
             if self._usage(db, key) + len(data) > quota:
-                raise QuotaExceeded("Your OCR storage quota is full. Wait for uploads to expire.")
+                raise QuotaExceeded("Your file storage quota is full. Wait for uploads to expire.")
             expires = time.time() + ttl
-            db.execute("INSERT INTO uploads VALUES (?, ?, ?, ?, ?, ?, ?)",
-                       (key, file_id, data, filename, width, height, expires))
-            return {"file_id": file_id, "width": width, "height": height,
-                    "size_bytes": len(data), "expires_at": expires}
+            db.execute("INSERT INTO uploads VALUES (?, ?, ?, ?, ?, ?)",
+                       (key, file_id, data, filename, pages, expires))
+            return {"file_id": file_id, "pages": pages, "size_bytes": len(data), "expires_at": expires}
 
-    @staticmethod
-    def _metadata(row):
-        return {"file_id": row["file_id"], "width": row["width"], "height": row["height"],
-                "size_bytes": row["size_bytes"], "expires_at": row["expires"]}
-
-    def get(self, owner, file_id, *, content=False):
+    def get(self, owner: str, file_id: str, *, content: bool = False):
         with self._connection() as db:
             fields = "*, length(content) AS size_bytes" if content else (
-                "file_id, width, height, expires, length(content) AS size_bytes")
+                "file_id, pages, expires, length(content) AS size_bytes")
             row = db.execute(f"SELECT {fields} FROM uploads WHERE owner=? AND file_id=? AND expires>?",
                              (self._owner(owner), file_id, time.time())).fetchone()
             if row is None:
-                raise Missing("That upload expired or does not exist. Upload the image again.")
+                raise FileNotFound("That file expired or does not exist. Upload it again.")
             return row["content"] if content else self._metadata(row)
 
-    def get_result(self, owner, file_id, signature):
+    def get_result(self, owner: str, file_id: str, signature: str):
         with self._connection() as db:
             row = db.execute("""SELECT payload FROM results JOIN uploads USING(owner, file_id)
                 WHERE owner=? AND file_id=? AND signature=? AND expires>?""",
                              (self._owner(owner), file_id, signature, time.time())).fetchone()
             return json.loads(row[0]) if row else None
 
-    def put_result(self, owner, file_id, signature, payload, quota):
+    def put_result(self, owner: str, file_id: str, signature: str, payload: dict, quota: int) -> None:
         key = self._owner(owner)
         encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False)
         with self._connection() as db:
             db.execute("BEGIN IMMEDIATE")
-            found = db.execute("SELECT 1 FROM uploads WHERE owner=? AND file_id=? AND expires>?",
-                               (key, file_id, time.time())).fetchone()
+            now = time.time()
+            db.execute("DELETE FROM uploads WHERE expires <= ?", (now,))
+            found = db.execute("SELECT 1 FROM uploads WHERE owner=? AND file_id=?",
+                               (key, file_id)).fetchone()
             if not found:
-                raise Missing("That upload expired. Upload the image again.")
+                raise FileNotFound("That upload expired. Upload the file again.")
             old = db.execute("SELECT length(CAST(payload AS BLOB)) FROM results "
                              "WHERE owner=? AND file_id=? AND signature=?", (key, file_id, signature)).fetchone()
             if self._usage(db, key) - (old[0] if old else 0) + len(encoded.encode()) > quota:
-                raise QuotaExceeded("Your OCR storage quota is full. Wait for uploads to expire.")
+                raise QuotaExceeded("Your file storage quota is full. Wait for uploads to expire.")
             db.execute("INSERT OR REPLACE INTO results VALUES (?, ?, ?, ?)", (key, file_id, signature, encoded))
 
-    def sweep(self, now=None):
+    def sweep(self, now=None) -> int:
         with self._connection() as db:
-            return db.execute("DELETE FROM uploads WHERE expires<=?", (time.time() if now is None else now,)).rowcount
+            return db.execute("DELETE FROM uploads WHERE expires<=?",
+                              (time.time() if now is None else now,)).rowcount
+
+    @staticmethod
+    def _metadata(row) -> dict:
+        return {"file_id": row["file_id"], "pages": row["pages"], "size_bytes": row["size_bytes"],
+                "expires_at": row["expires"]}
