@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (unreleased)
+## 2.0.0
 
 Lens is rebuilt as a package (`scuti_lens`) and a service on top of it, and replaces Reader too.
 
@@ -9,8 +9,9 @@ Lens is rebuilt as a package (`scuti_lens`) and a service on top of it, and repl
 - Breaking: `POST /api/extract` and `/api/extract/stream` are now `/api/read` and `/api/read/stream`; `mode` and
   `GET /api/modes` are gone; the MCP tools `tool_ocr_extract` and `tool_ocr_modes` are now `tool_ocr_read`.
 - Breaking: the Compose service and volume are now `lens` and `lens_data`; old tokens, settings and uploads are not moved.
+- The Docker image no longer holds uv's download cache, so it is smaller.
 
-## Unreleased
+## Before 2.0.0
 
 ### Neutral dark theme
 
