@@ -6,13 +6,15 @@ import asyncio
 from collections.abc import Callable
 from pathlib import Path
 
-from scuti_lens import HttpConnector, Lens, PaddleConnector
+from scuti_lens import AnthropicConnector, HttpConnector, Lens, OpenAIConnector, PaddleConnector
 from scuti_tool_common.admin import Backends, ProbeError
 
 from .config import Settings
 
 
 OCR_SLOT = "ocr"
+OCR_APIS = ("localrouter", "openai", "anthropic")
+_PROVIDERS = {"openai": OpenAIConnector, "anthropic": AnthropicConnector}
 
 
 async def probe_ocr(url: str, token: str) -> str:
@@ -64,11 +66,15 @@ class LensSelection:
             self._max_concurrent or 1,
         )
 
-    def _make_lens(self, ocr_remote, options) -> Lens:
+    def _make_lens(self, ocr_remote, options, provider=("localrouter", "")) -> Lens:
         connector = None
         if ocr_remote is not None:
             url, token = ocr_remote
-            connector = HttpConnector(url, token=token, timeout_s=options[6])
+            api, model = provider
+            if api == "localrouter":
+                connector = HttpConnector(url, token=token, timeout_s=options[6])
+            else:
+                connector = _PROVIDERS[api](model, token, url, timeout_s=options[6])
         return Lens(
             connector,
             models_dir=str(self._models_dir),
@@ -89,9 +95,10 @@ class LensSelection:
             return self._injected, False, "paddle"
         ocr_remote = await self._backends.call(self._backends.get, OCR_SLOT)
         options = await asyncio.to_thread(self._options)
-        config_key = (ocr_remote, options)
+        provider = await self._backends.call(self._backends.provider, OCR_SLOT)
+        config_key = (ocr_remote, provider, options)
         if self._current_lens is None or self._current_lens[0] != config_key:
-            lens = self._make_lens(ocr_remote, options)
+            lens = self._make_lens(ocr_remote, options, provider)
             self._current_lens = (config_key, lens)
         prefix = f"http:{ocr_remote[0].rstrip('/')}:" if ocr_remote else ""
         return self._current_lens[1], ocr_remote is not None, prefix

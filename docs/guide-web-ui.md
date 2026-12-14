@@ -19,7 +19,7 @@ Use the tabs below the service name to open each admin page. The URL hash links 
 ## Model connections
 
 One slot, **Text recognition**. Empty runs the built-in PaddleOCR model; press **Download** once to fetch its weights.
-Or save an OCR address (LocalRouter or compatible) and its token, after **Test connection**. Changes apply to the next
+Or save an OCR address (LocalRouter or compatible), or choose OpenAI or Anthropic with a model name, and its token, after **Test connection**. Changes apply to the next
 call. Tokens are saved in the data folder and never returned.
 
 ## Runtime & settings and Usage

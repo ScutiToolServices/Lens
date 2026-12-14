@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0
+
+- OCR can also use an OpenAI or Anthropic vision model: choose the API and a model name on the Model connections page.
+
 ## 2.0.0
 
 Lens is rebuilt as a package (`scuti_lens`) and a service on top of it, and replaces Reader too.

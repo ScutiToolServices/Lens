@@ -6,7 +6,8 @@ OCR on images and PDFs. Two ways to use it:
 - **Service** `scuti_lens.service`: HTTP and MCP on port **29403**, with an admin page.
 
 Lens 2.0 replaces the old Lens and Reader. It runs PaddleOCR (PP-OCRv5 mobile, CPU) itself, or sends the pages
-to an OCR address you choose, such as [LocalRouter](https://github.com/ScutiModelEngines).
+to an OCR address you choose, such as [LocalRouter](https://github.com/ScutiModelEngines), or to an OpenAI or
+Anthropic vision model.
 
 ## Run the service
 
@@ -22,7 +23,8 @@ To read files you need one of:
 - **Built-in model:** sign in to `/admin/` (needs `SERVICE_ADMIN_PASSWORD`) and press **Download**. Weights go to
   `models/` in the data folder. Nothing downloads during a request.
 - **Another OCR service:** save its address under **Model connections**, slot **Text recognition**
-  (LocalRouter: `http://127.0.0.1:29656`).
+  (LocalRouter: `http://127.0.0.1:29656`). For OpenAI or Anthropic, choose that API and enter your key and a vision
+  model name; no confidence is reported.
 
 ## Use the package
 
@@ -42,7 +44,8 @@ asyncio.run(main())
 ```
 
 Install with the `builtin` extra for the built-in model. For a remote one:
-`Lens(HttpConnector("http://127.0.0.1:29656", token="..."))`.
+`Lens(HttpConnector("http://127.0.0.1:29656", token="..."))`. `OpenAIConnector(model, key)` and
+`AnthropicConnector(model, key)` work the same way.
 
 ## HTTP
 
