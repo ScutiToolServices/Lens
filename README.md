@@ -80,6 +80,8 @@ Invoke-RestMethod -Method Post http://127.0.0.1:29403/api/read -Headers $h -Cont
 Errors are `{error, message}`: 400 bad file, page or region; 401 no requester or token; 404 unknown or expired
 file; 413 too large or quota full; 422 bad request body; 429 busy; 503 model or storage not available.
 
+A program that shares a volume with the container can use one shared token instead: set `SERVICE_INTERNAL_TOKEN_FILE` to a path. The service writes a random token there on first start and accepts it in `X-Internal-Token` after admin setup, with no rate limit. It is not listed on the admin page. Citadel uses this.
+
 ## Limits
 
 Set on the admin page (or `SERVICE_` + the name in capitals before the first change there).
