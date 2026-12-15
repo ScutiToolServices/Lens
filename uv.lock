@@ -1781,7 +1781,7 @@ wheels = [
 
 [[package]]
 name = "scuti-lens"
-version = "3.0.0"
+version = "3.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
@@ -1816,7 +1816,7 @@ requires-dist = [
     { name = "pypdfium2" },
     { name = "python-dotenv", marker = "extra == 'service'", specifier = "==1.2.2" },
     { name = "scuti-ocr-paddle", marker = "extra == 'builtin'", url = "https://github.com/ScutiModelLibraries/scuti_ocr_paddle/archive/47c4969c0eec2fa36be6216ce8196dd94322064c.tar.gz" },
-    { name = "scuti-tool-common", marker = "extra == 'service'", url = "https://github.com/ScutiToolServices/ToolCommon/archive/82e3f071cad04c194e7910553090bcf6b6a53ae4.tar.gz" },
+    { name = "scuti-tool-common", marker = "extra == 'service'", url = "https://github.com/ScutiToolServices/ToolCommon/archive/f6699db8c43ebc1d14715418288cad792b5b1f7e.tar.gz" },
     { name = "uvicorn", marker = "extra == 'service'", specifier = "==0.49.0" },
 ]
 provides-extras = ["builtin", "service"]
@@ -1855,14 +1855,14 @@ provides-extras = ["vl"]
 [[package]]
 name = "scuti-tool-common"
 version = "0.1.0"
-source = { url = "https://github.com/ScutiToolServices/ToolCommon/archive/82e3f071cad04c194e7910553090bcf6b6a53ae4.tar.gz" }
+source = { url = "https://github.com/ScutiToolServices/ToolCommon/archive/f6699db8c43ebc1d14715418288cad792b5b1f7e.tar.gz" }
 dependencies = [
     { name = "httpx" },
     { name = "mcp" },
     { name = "pydantic" },
     { name = "python-dotenv" },
 ]
-sdist = { hash = "sha256:19b3d3ced809425c5073584db2f6e0c5fb710cd832697bcc9e5e89367ffafd7f" }
+sdist = { hash = "sha256:484ed2a4ee8b5e6a35fdb0623477bdf70977d9a995ef130609aeea856961f014" }
 
 [package.metadata]
 requires-dist = [
