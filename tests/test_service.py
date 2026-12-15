@@ -11,8 +11,9 @@ from scuti_lens.service.app import build_app
 from scuti_lens.service.config import Settings
 
 from test_lens import Fake, pdf, png
+from tests.ready import PASSWORD, ready
 
-USER = {"X-Requester-Username": "ann"}
+USER = {"X-Requester-Username": "ann", "X-Internal-Token": "tok"}
 
 
 @pytest.fixture
@@ -21,6 +22,7 @@ def fake():
 
 
 def client_for(settings, fake):
+    ready(settings)
     lens = Lens(fake, dpi=72)
     return TestClient(build_app(settings, lens_factory=lambda: lens), base_url="http://127.0.0.1:29403")
 
@@ -57,7 +59,7 @@ def test_read_is_cached_and_owned(client, fake):
     assert first.json()["model"] == "fake:1"
     second = client.post("/api/read", json={"file_id": file_id}, headers=USER)
     assert second.json()["cached"] is True and len(fake.seen) == 2
-    other = client.post("/api/read", json={"file_id": file_id}, headers={"X-Requester-Username": "bob"})
+    other = client.post("/api/read", json={"file_id": file_id}, headers={**USER, "X-Requester-Username": "bob"})
     assert other.status_code == 404 and other.json()["error"] == "file_not_found"
 
 
@@ -99,23 +101,26 @@ def test_busy(client):
     assert client.post("/api/read", json={"file_id": file_id}, headers=USER).status_code == 429
 
 
-def test_admin_password_requires_a_token(tmp_path, fake):
-    with client_for(Settings(data_dir=tmp_path, admin_password="pw"), fake) as client:
+def test_setup_is_needed_before_anything_opens(tmp_path, fake):
+    settings = Settings(host="0.0.0.0", data_dir=tmp_path)
+    with TestClient(build_app(settings, lens_factory=lambda: Lens(fake, dpi=72)), base_url="http://127.0.0.1:29403") as client:
         assert client.get("/health").status_code == 200
-        assert upload(client, png()).status_code == 401
-        status = client.get("/admin/status", headers={"X-Admin-Password": "pw"})
+        assert client.get("/admin/state").json() == {"needs_setup": True}
+        assert upload(client, png()).status_code == 403
+        assert client.get("/admin/status", headers={"X-Admin-Password": PASSWORD}).status_code == 401
+
+
+def test_admin_password_and_token_after_setup(tmp_path, fake):
+    with client_for(Settings(data_dir=tmp_path), fake) as client:
+        assert upload(client, png(), {"X-Requester-Username": "ann"}).status_code == 401
+        status = client.get("/admin/status", headers={"X-Admin-Password": PASSWORD})
         assert status.status_code == 200, status.text
         assert client.get("/admin/icon.png").status_code == 200
 
 
-def test_exposed_bind_without_password_refuses():
-    with pytest.raises(ValueError):
-        build_app(Settings(host="0.0.0.0"))
-
-
 def test_mcp_tool(client):
     file_id = upload(client, png()).json()["file_id"]
-    headers = {"Accept": "application/json, text/event-stream"}
+    headers = {"Accept": "application/json, text/event-stream", "X-Internal-Token": "tok"}
 
     def call(method, params, number):
         reply = client.post("/mcp", headers=headers,

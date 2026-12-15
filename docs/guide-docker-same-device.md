@@ -12,7 +12,6 @@ In `.env` next to `docker-compose.yml` (copy `.env.example`):
 |---|---|---|
 | `SERVICE_PORT` | `29403` | Published port. |
 | `SERVICE_BIND` | `0.0.0.0` | Address the published port listens on. `127.0.0.1` hides it from ServiceHub. |
-| `SERVICE_ADMIN_PASSWORD` | none | Required. Unlocks `/admin/` and turns token checks on. |
 | `BUILTIN` | `1` | `0` builds a smaller image without PaddleOCR; then an OCR address must be saved. |
 
 Everything else is set on the admin page.
@@ -38,5 +37,5 @@ To reach LocalRouter on the same PC use `http://host.docker.internal:29656`.
 |---|---|
 | `ready: false`, calls get 503 | The model is not downloaded, or the saved OCR address is not reachable. |
 | 401 | No token in `X-Internal-Token`, a wrong or revoked one, or no `X-Requester-Username`. |
-| The container refuses to start | `SERVICE_ADMIN_PASSWORD` is empty. |
+| Every call answers 403 | First-run setup is not done. Open `/admin/`, enter the setup code from the startup log and choose an admin password. |
 | Port already in use | An old `tesseract-ocr` container is still running. |

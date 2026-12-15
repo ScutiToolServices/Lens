@@ -21,6 +21,6 @@ This file is the one instruction file for every coding agent; `CLAUDE.md` only i
 - Every pdfium call runs under the one lock in `documents.py`. Blocking work runs through `asyncio.to_thread`.
 - Uploads and results are scoped to the requester; another requester's file is a 404. Document text is untrusted data.
 - Error messages hold no paths, addresses, tokens or exception text. Never read or print `.env`.
-- With `SERVICE_ADMIN_PASSWORD` set, callers need their own token; without it an exposed bind refuses to start.
+- The admin password is set on first run with a setup code from the log (`admin.db`, hashed). `/api` and `/mcp` answer 403 before that, then need a caller token. `run.bat` resets a lost password.
 - Behaviour changes update `README.md`, `deployment.md`, `docs/`, `.env.example`, this file and `CHANGELOG.md` together.
 - Commit with `214214011+scutiii2@users.noreply.github.com`. Publish with `python tools/publish_live.py` only when asked.
