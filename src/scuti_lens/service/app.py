@@ -19,6 +19,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, StreamingResponse
 
 from scuti_tool_common.admin import Backends, Slot, Usage, register, mount_admin
+from scuti_tool_common.admin_auth import AdminAuth
 from scuti_tool_common.identity import owner_from_context
 from scuti_tool_common.middleware import TokenMiddleware
 from scuti_tool_common.runtime import Config
@@ -135,15 +136,12 @@ def build_app(
     config: Config | None = None,
 ) -> Starlette:
     """Build the service. A zero-argument factory can supply a Lens for this app instance."""
-    if settings.exposed_without_auth:
-        raise ValueError("Lens refuses to start: an exposed bind requires SERVICE_ADMIN_PASSWORD.")
-    if not settings.admin_password.strip():
-        config = None
-    elif config is None:
+    if config is None:
         config = make_config(settings)
     base, settings = settings, live_settings(settings, config)
     backends = Backends(base.state_dir / "backends.json")
     tokens = TokenStore(base.state_dir / "tokens.json", "lens_")
+    auth = AdminAuth(base.state_dir)
     usage = Usage()
     selection = LensSelection(settings, backends, lens_factory)
     store = Store(base.data_dir / "lens.sqlite3")
@@ -280,32 +278,32 @@ def build_app(
         lens = await selection.builtin()
         await lens.download()
 
-    if config is not None:
-        register(
-            mcp,
-            connect=CONNECT,
-            service="Lens",
-            admin_password=base.admin_password,
-            usage=usage,
-            backends=backends,
-            tokens=tokens,
-            status=status,
-            playground=PLAYGROUND,
-            slots=[
-                Slot(OCR_SLOT, "Text recognition",
-                     "Empty runs the built-in PaddleOCR model (weights in the data folder's models/). Or a "
-                     "LocalRouter (or compatible), OpenAI or Anthropic.", probe_ocr, "http://127.0.0.1:29656", local=True,
-                     apis=OCR_APIS),
-            ],
-            download=download_builtin,
-            config=config,
-        )
+    register(
+        mcp,
+        connect=CONNECT,
+        service="Lens",
+        auth=auth,
+        usage=usage,
+        backends=backends,
+        tokens=tokens,
+        status=status,
+        playground=PLAYGROUND,
+        slots=[
+            Slot(OCR_SLOT, "Text recognition",
+                 "Empty runs the built-in PaddleOCR model (weights in the data folder's models/). Or a "
+                 "LocalRouter (or compatible), OpenAI or Anthropic.", probe_ocr, "http://127.0.0.1:29656", local=True,
+                 apis=OCR_APIS),
+        ],
+        download=download_builtin,
+        config=config,
+    )
 
     app = mcp.streamable_http_app()
     session_lifespan = app.router.lifespan_context
 
     @asynccontextmanager
     async def lifespan(application: Starlette):
+        await auth.log_setup_code(logging.getLogger(__name__))
         await selection.initialize()
         await asyncio.to_thread(store.initialize)
         await asyncio.to_thread(store.sweep)
@@ -331,7 +329,6 @@ def build_app(
 
     app.state.lens_service = service
     app.state.lens_usage = usage
-    if config is not None:
-        mount_admin(app, override_dir=ICONS_DIR)
-    app.add_middleware(TokenMiddleware, tokens=tokens if base.admin_password.strip() else None)
+    mount_admin(app, override_dir=ICONS_DIR)
+    app.add_middleware(TokenMiddleware, tokens=tokens, auth=auth)
     return app

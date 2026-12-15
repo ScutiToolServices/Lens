@@ -2,6 +2,8 @@
 
 Lens is one HTTP and MCP service on port 29403.
 
+## Ways to run it
+
 | Way to run it | Guide |
 |---|---|
 | Docker Desktop on this PC | [guide-docker-same-device.md](docs/guide-docker-same-device.md) |

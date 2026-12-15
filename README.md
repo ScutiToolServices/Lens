@@ -20,11 +20,15 @@ Or `uv run --extra builtin --extra service python -m scuti_lens.service --dotenv
 
 To read files you need one of:
 
-- **Built-in model:** sign in to `/admin/` (needs `SERVICE_ADMIN_PASSWORD`) and press **Download**. Weights go to
+- **Built-in model:** sign in to `/admin/` and press **Download**. Weights go to
   `models/` in the data folder. Nothing downloads during a request.
 - **Another OCR service:** save its address under **Model connections**, slot **Text recognition**
   (LocalRouter: `http://127.0.0.1:29656`). For OpenAI or Anthropic, choose that API and enter your key and a vision
   model name; no confidence is reported.
+
+## Admin page
+
+On first run, enter the setup code from the startup log at `http://127.0.0.1:29403/admin/` and choose an admin password; sign in with it afterwards. The page downloads the built-in model, makes access tokens, saves model connections, edits settings, shows usage and sends test requests. See the [web UI guide](docs/guide-web-ui.md) for each card and [admin setup](docs/guide-web-ui.md#admin-setup) for `reset-password`.
 
 ## Use the package
 
@@ -49,7 +53,7 @@ Install with the `builtin` extra for the built-in model. For a remote one:
 
 ## HTTP
 
-`/api/*` calls need `X-Requester-Username`. With an admin password set, `/api/*` and `/mcp` also need
+`/api/*` calls need `X-Requester-Username`. `/api/*` and `/mcp` answer 403 until first-run setup is done, then need
 `X-Internal-Token` (made on the admin page). A file belongs to the requester who uploaded it.
 
 | Method | Route | What it does |
@@ -68,7 +72,7 @@ Reply: `{file_id, text, pages: [{number, text, confidence, regions}], page_count
 Confidence is 0 to 100 or `null`.
 
 ```powershell
-$h = @{ 'X-Requester-Username' = 'me' }   # add 'X-Internal-Token' when a password is set
+$h = @{ 'X-Requester-Username' = 'me'; 'X-Internal-Token' = '<CALLER_TOKEN>' }
 $up = Invoke-RestMethod -Method Post http://127.0.0.1:29403/api/files -Headers $h -InFile C:\images\sample.png -ContentType application/octet-stream
 Invoke-RestMethod -Method Post http://127.0.0.1:29403/api/read -Headers $h -ContentType application/json -Body (@{ file_id = $up.file_id } | ConvertTo-Json)
 ```
@@ -97,7 +101,7 @@ Set on the admin page (or `SERVICE_` + the name in capitals before the first cha
 
 ## Citadel
 
-The service is `lens` on the `citadel_core` network: `http://lens:29403/mcp`. An Armory entry that still points at
+Another container reaches the service at `http://host.docker.internal:29403/mcp`. An Armory entry that still points at
 the old `tesseract-ocr` address and tools (`tool_ocr_extract`, `tool_ocr_modes`) has to be changed.
 
 ## Tests
@@ -107,3 +111,13 @@ uv run --extra service pytest -q
 ```
 
 They use a fake OCR connector; no model is loaded.
+
+## Documentation
+
+- [Purpose](docs/purpose.md)
+- [Deployment](deployment.md)
+- [Changelog](CHANGELOG.md)
+- [Docker on this PC](docs/guide-docker-same-device.md)
+- [Docker on another machine](docs/guide-docker-deployment-device.md)
+- [Run without Docker](docs/guide-no-docker-same-device.md)
+- [Web UI](docs/guide-web-ui.md)

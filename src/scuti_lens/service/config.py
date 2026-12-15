@@ -10,9 +10,6 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
-LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
-
-
 @dataclass(frozen=True)
 class Settings:
     host: str = "127.0.0.1"
@@ -30,8 +27,6 @@ class Settings:
     quota_bytes: int = 200 * 1024 * 1024
     concurrency: int = 1
     max_jobs: int = 4
-    # Unlocks /admin/ (settings page). Empty = the page is off and settings stay as the environment set them.
-    admin_password: str = ""
 
     def __post_init__(self) -> None:
         bounds = {
@@ -49,12 +44,6 @@ class Settings:
     def state_dir(self) -> Path:
         """Where settings.json and backends.json live: the first data folder, even after the data folder was moved."""
         return self.config_dir or self.data_dir
-
-    @property
-    def exposed_without_auth(self) -> bool:
-        """Listening beyond loopback with no admin password means no tokens, so anything that can reach the port
-        could call every tool."""
-        return not self.admin_password.strip() and self.host not in LOOPBACK_HOSTS
 
 
 def _from_environment() -> Settings:
@@ -74,7 +63,6 @@ def _from_environment() -> Settings:
         quota_bytes=int(env("SERVICE_QUOTA_MB", "200")) * 1024 * 1024,
         concurrency=int(env("SERVICE_CONCURRENCY", "1")),
         max_jobs=int(env("SERVICE_MAX_JOBS", "4")),
-        admin_password=env("SERVICE_ADMIN_PASSWORD", ""),
     )
 
 

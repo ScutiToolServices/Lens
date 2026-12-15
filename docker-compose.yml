@@ -9,7 +9,6 @@ services:
     extra_hosts: ["host.docker.internal:host-gateway"]
     restart: unless-stopped
     environment:
-      SERVICE_ADMIN_PASSWORD: ${SERVICE_ADMIN_PASSWORD:?set SERVICE_ADMIN_PASSWORD in .env}
       SERVICE_DATA_DIR: /data
       SERVICE_HOST: 0.0.0.0
       SERVICE_PORT: 29403
@@ -22,12 +21,6 @@ services:
       interval: 15s
       timeout: 6s
       start_period: 30s
-    networks: [citadel]
 
 volumes:
   lens_data:
-
-networks:
-  citadel:
-    name: citadel_core
-    external: true

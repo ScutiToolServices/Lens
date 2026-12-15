@@ -15,9 +15,9 @@ By hand:
 uv run --extra builtin --extra service python -m scuti_lens.service --dotenv
 ```
 
-`--dotenv` loads `.env` from this folder (copy `.env.example`); a real environment variable wins. Without an admin
-password Lens listens on `127.0.0.1` only, with no admin page, so the built-in model cannot be downloaded there:
-set `SERVICE_ADMIN_PASSWORD`, open `http://127.0.0.1:29403/admin/` and press **Download**.
+`--dotenv` loads `.env` from this folder (optional, see `.env.example`); a real environment variable wins. On first run,
+open `http://127.0.0.1:29403/admin/`, enter the setup code from the console, choose an admin password and press
+**Download**.
 
 ## Check
 
