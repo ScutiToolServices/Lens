@@ -6,7 +6,7 @@
 
 ## Settings
 
-In `.env` next to `docker-compose.yml` (copy `.env.example`):
+For optional startup overrides, copy `.env.example` to `.env` beside `docker-compose.yml`:
 
 | Variable | Default | Effect |
 |---|---|---|
@@ -22,7 +22,7 @@ Everything else is set on the admin page.
 docker compose up -d --build
 ```
 
-Then open `http://127.0.0.1:29403/admin/`, press **Download** for the built-in model (or save an OCR address),
+Complete [admin setup](guide-web-ui.md#admin-setup), then press **Download** for the built-in model (or save an OCR address),
 and make a token for each caller. `GET /health` shows `ready: true` when Lens can read.
 
 To reach LocalRouter on the same PC use `http://host.docker.internal:29656`.
@@ -36,6 +36,6 @@ To reach LocalRouter on the same PC use `http://host.docker.internal:29656`.
 | Symptom | Likely cause |
 |---|---|
 | `ready: false`, calls get 503 | The model is not downloaded, or the saved OCR address is not reachable. |
+| 403 on `/api` or `/mcp` | Complete [admin setup](guide-web-ui.md#admin-setup) first. |
 | 401 | No token in `X-Internal-Token`, a wrong or revoked one, or no `X-Requester-Username`. |
-| Every call answers 403 | First-run setup is not done. Open `/admin/`, enter the setup code from the startup log and choose an admin password. |
 | Port already in use | An old `tesseract-ocr` container is still running. |

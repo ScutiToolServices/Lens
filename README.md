@@ -28,7 +28,7 @@ To read files you need one of:
 
 ## Admin page
 
-On first run, enter the setup code from the startup log at `http://127.0.0.1:29403/admin/` and choose an admin password; sign in with it afterwards. The page downloads the built-in model, makes access tokens, saves model connections, edits settings, shows usage and sends test requests. Every card is described in [the web UI guide](docs/guide-web-ui.md).
+On first run, enter the setup code from the startup log at `http://127.0.0.1:29403/admin/` and choose an admin password; sign in with it afterwards. The page downloads the built-in model, makes access tokens, saves model connections, edits settings, shows usage and sends test requests. See the [web UI guide](docs/guide-web-ui.md) for each card and [admin setup](docs/guide-web-ui.md#admin-setup) for `reset-password`.
 
 ## Use the package
 
@@ -72,7 +72,7 @@ Reply: `{file_id, text, pages: [{number, text, confidence, regions}], page_count
 Confidence is 0 to 100 or `null`.
 
 ```powershell
-$h = @{ 'X-Requester-Username' = 'me' }   # add 'X-Internal-Token' when a password is set
+$h = @{ 'X-Requester-Username' = 'me'; 'X-Internal-Token' = '<CALLER_TOKEN>' }
 $up = Invoke-RestMethod -Method Post http://127.0.0.1:29403/api/files -Headers $h -InFile C:\images\sample.png -ContentType application/octet-stream
 Invoke-RestMethod -Method Post http://127.0.0.1:29403/api/read -Headers $h -ContentType application/json -Body (@{ file_id = $up.file_id } | ConvertTo-Json)
 ```

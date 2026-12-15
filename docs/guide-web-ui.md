@@ -1,6 +1,20 @@
 # Lens: the admin web UI
 
-Open `http://127.0.0.1:29403/admin/`. On first run, enter the setup code from the startup log and choose an admin password; afterwards sign in with it to manage status, model backends and settings. Public request authentication remains separate from that admin password.
+## Admin setup
+
+Open `http://127.0.0.1:29403/admin/` and enter the `Admin setup code` from the startup log to set the first password. For Docker, read the log with `docker compose logs lens`. Keep the code private. Then sign in with the password you set.
+
+The password hash lives in `admin.db` beside the caller token store. Keep the state folder or Docker volume when upgrading. Upgrading from 2.x requires setup once; existing tokens, settings, connections and files stay in place.
+
+To run `reset-password` on Windows, choose **Reset the admin password** in `run.bat` (`run.bat reset`). For a running Docker service, select Docker in the reset menu or run this in its Compose directory:
+
+```bash
+docker compose exec lens python -m scuti_lens.service.reset_password
+```
+
+Reload `/admin/` and enter the new setup code from the command output. This clears only the admin password. If the service restarts before setup completes, use the latest code from the startup log instead.
+
+`/api` and `/mcp` stay closed until setup is complete. Then each caller must send a token from **Access tokens** in `X-Internal-Token`, even on loopback. `/health` does not need a token.
 
 ## Navigation
 
@@ -30,7 +44,7 @@ Concurrency and admitted job limits require a restart. Retention changes apply t
 
 ## Access tokens
 
-**Access tokens** makes one token per caller (Armory, another service). Enter a name, optionally a calls-per-minute limit and an expiry in days, and press **Create token**. The token is shown once: copy it into the caller's configuration (for Armory, the extension's `X-Internal-Token` header). **Revoke** cuts a caller off at once. Tokens are stored as hashes in `tokens.json` beside `settings.json`. With no token, every call to `/mcp` and `/api/*` is refused; `/health` and `/admin` need none.
+**Access tokens** makes one token per caller (Armory, another service). Enter a name, optionally a calls-per-minute limit and an expiry in days, and press **Create token**. The token is shown once: copy it into the caller's configuration (for Armory, the extension's `X-Internal-Token` header). **Revoke** cuts a caller off at once. Tokens are stored as hashes in `tokens.json` beside `settings.json`. The admin page uses the admin password, not a caller token.
 
 ## Connections
 
