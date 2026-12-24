@@ -14,10 +14,8 @@ Run `Lens\run.bat` and choose **Deploy** (or `run.bat deploy`). Menu:
 | Option | Does |
 |---|---|
 | 1 | Publish code to the `live` branch |
-| 2 | Copy your `.env` to the server (one ssh/tar session, one password prompt) |
-| 3 | Both |
-| 4, 5 | Dry runs of 1 and 2 |
-| 6 | chown helper, if option 2 says `Permission denied` |
+| 2 | Dry run of 1 |
+| 3 | chown helper, if the server user cannot write to the deploy folder |
 | R | Release: publish, then tag `VERSION` |
 
 Keep your own target in the git-ignored `tools\deploy.local.ini` (copy `tools\deploy.local.example.ini`), or set
@@ -31,7 +29,7 @@ git clone -b live <your-repo-url> /media/ZimaOS-HD/Apps/ToolServices/Lens
 cd /media/ZimaOS-HD/Apps/ToolServices/Lens
 ```
 
-If you need startup overrides, create `.env` (deploy option 2 copies yours, or `cp .env.example .env` and edit). The variables are listed under Settings in [guide-docker-same-device.md](guide-docker-same-device.md#settings).
+If you need startup overrides, create `.env` on the server (`cp .env.example .env` and edit). The variables are listed under Settings in [guide-docker-same-device.md](guide-docker-same-device.md#settings).
 
 ## 3. Start
 

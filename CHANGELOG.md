@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Deploy in `run.bat` no longer copies `.env` to the server. Set startup overrides in `.env` on the server itself.
+
 ## 3.1.0 - 2026-12-15
 
 - `SERVICE_INTERNAL_TOKEN_FILE`: a program sharing that file, such as Citadel, can call the service without a token made on the admin page. Admin setup still comes first.

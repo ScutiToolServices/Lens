@@ -1,38 +1,33 @@
-# Python
-.venv/
-.venv_*/
-.uv-cache/
-.uv_cache/
-__pycache__/
-*.pyc
-*.egg-info/
-.pytest_cache/
-.ruff_cache/
-build/
-dist/
+# Standard block of scuti-stack/PROJECT_STRUCTURE.md
+.*
+_*
 
-# Runtime data, secrets and local settings
-.data/
-.output/
-.env
-.env.*
+!.gitignore
+!.gitattributes
+!.gitkeep
+!.dockerignore
+!.editorconfig
+!.python-version
 !.env.example
+!.env.*.example
+!.github/
+!.agents/
+!__*__.py
+!__tests__/
+
+node_modules/
+dist/
+build/
+*.log
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Tool services
+*.egg-info/
 secrets/
-.secrets/
 tokens.json
 tokens.json.lock
 settings.json
-.python-version
-
-# Local model files (STC_S1Mini_Model's GGUF files)
-.local-models/
-
-# Reference voices of a local run (TTS_Audio8_Model, TTS_Kitten2_Model)
-_voices/
-
-# Release and deploy output
-_zip_versions/
 tools/deploy.local.ini
-
-# Fetched at build time (IMG_TEM_Model)
-_tem_code/
